@@ -1,10 +1,11 @@
 import { LogOut, Menu, Radio, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { aktifNavItem, NAV_GROUPS } from '../lib/navigation';
 import type { Kullanici } from '../types';
 import { BrandMark } from './ui/BrandMark';
+import { Modal } from './ui/Modal';
 import { TemaDugmesi } from './ui/TemaDugmesi';
 
 export function Layout() {
@@ -12,6 +13,7 @@ export function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuAcik, setMenuAcik] = useState(false);
+  const [cikisOnayi, setCikisOnayi] = useState(false);
   /**
    * Daraltma yalnızca masaüstünde anlamlı; mobilde sidebar zaten çekmece.
    * Bu yüzden daraltma sınıfları hep `lg:` önekiyle uygulanıyor.
@@ -51,22 +53,33 @@ export function Layout() {
       >
         <div
           className={`flex h-16 items-center gap-3 border-b border-ink-700 px-5 ${
-            daralt ? 'lg:justify-center lg:px-0' : ''
+            daralt ? 'lg:h-auto lg:flex-col lg:border-b-0 lg:px-0' : ''
           }`}
         >
-          <span
-            className={`grid size-9 shrink-0 place-items-center rounded-lg border border-signal-500/30 bg-signal-900/50 text-signal-400 ${gizliDaralt}`}
+          {/* Logo ana sayfaya götürür; daralınca yalnızca simge kalır. */}
+          <Link
+            to="/"
+            onClick={() => setMenuAcik(false)}
+            aria-label="İHA Envanter – Ana sayfa"
+            title="Ana sayfa"
+            className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg ${
+              daralt
+                ? 'lg:h-16 lg:w-full lg:flex-none lg:justify-center lg:rounded-none lg:border-b lg:border-ink-700'
+                : ''
+            }`}
           >
-            <BrandMark className="size-5" />
-          </span>
-          <span className={`min-w-0 flex-1 ${gizliDaralt}`}>
-            <span className="block truncate font-mono text-[0.9375rem] font-semibold tracking-[0.14em] text-fog-100">
-              İHA ENVANTER
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-signal-500/30 bg-signal-900/50 text-signal-400 transition-colors group-hover:border-danger-500/40 group-hover:bg-danger-500/20 group-focus-visible:border-danger-500/40 group-focus-visible:bg-danger-500/20">
+              <BrandMark className="size-5" />
             </span>
-            <span className="label-micro block pt-1 text-[0.625rem] text-fog-700">
-              Bakım &amp; Lojistik
+            <span className={`min-w-0 flex-1 ${gizliDaralt}`}>
+              <span className="block truncate font-mono text-[0.9375rem] font-semibold tracking-[0.14em] text-fog-100">
+                İHA ENVANTER
+              </span>
+              <span className="label-micro block pt-1 text-[0.625rem] text-fog-700">
+                Bakım &amp; Lojistik
+              </span>
             </span>
-          </span>
+          </Link>
 
           {/* Mobilde çekmeceyi kapatır */}
           <button
@@ -78,7 +91,7 @@ export function Layout() {
             <X className="size-4" />
           </button>
 
-          {/* Masaüstünde daralt/genişlet. Daralınca başlıkta tek kalır ve ortalanır. */}
+          {/* Masaüstünde daralt/genişlet. Daralınca logonun altına geçer. */}
           <button
             type="button"
             onClick={() => setDaralt((d) => !d)}
@@ -192,7 +205,7 @@ export function Layout() {
 
           <button
             type="button"
-            onClick={cikisYap}
+            onClick={() => setCikisOnayi(true)}
             title="Çıkış yap"
             className="flex items-center gap-2 rounded-lg border border-ink-700 px-2.5 py-2 text-sm text-fog-500 transition hover:border-danger-500/40 hover:bg-danger-900/30 hover:text-danger-400"
           >
@@ -207,6 +220,34 @@ export function Layout() {
           </div>
         </main>
       </div>
+
+      {cikisOnayi && (
+        <Modal baslik="Çıkış yap" onKapat={() => setCikisOnayi(false)}>
+          <div className="space-y-5">
+            <p className="text-sm leading-relaxed text-fog-300">
+              Çıkmak istediğinizden emin misiniz?
+            </p>
+            <div className="flex justify-end gap-3">
+              {/* Odak güvenli seçenekte başlar; Enter yanlışlıkla çıkış yapmasın. */}
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setCikisOnayi(false)}
+                className="rounded-lg border border-ink-600 px-4 py-2.5 text-sm text-fog-500 transition hover:border-ink-500 hover:text-fog-300"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={cikisYap}
+                className="rounded-lg bg-danger-500 px-4 py-2.5 text-sm font-semibold text-onbright transition hover:bg-danger-400"
+              >
+                Evet, çıkış yap
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

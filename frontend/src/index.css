@@ -32,11 +32,11 @@
   --color-ink-600: #22322B;
   --color-ink-500: #2F4239;
 
-  /* Metin */
+  /* Metin — en soluk ton bile panel üzerinde yaklaşık 4.5:1 kontrast tutar. */
   --color-fog-100: #E9F1ED;
   --color-fog-300: #B2C3BA;
-  --color-fog-500: #7C8F86;
-  --color-fog-700: #55655D;
+  --color-fog-500: #90A399;
+  --color-fog-700: #72857B;
 
   /* Sinyal (turkuaz) — birincil vurgu */
   --color-signal-300: #6BF2DA;
@@ -167,7 +167,7 @@
   :root,
   .dark {
     color-scheme: dark;
-    --hud-grid-line: color-mix(in oklab, var(--color-signal-400) 6%, transparent);
+    --hud-grid-line: color-mix(in oklab, var(--color-signal-400) 3%, transparent);
     --hud-grid-fine-line: color-mix(in oklab, var(--color-fog-500) 5%, transparent);
     --shadow-lift: 0 18px 36px -14px rgb(0 0 0 / 0.6);
     --shadow-lift-lg: 0 28px 60px -18px rgb(0 0 0 / 0.7);
@@ -176,7 +176,7 @@
 
   .light {
     color-scheme: light;
-    --hud-grid-line: color-mix(in oklab, var(--color-signal-500) 12%, transparent);
+    --hud-grid-line: color-mix(in oklab, var(--color-signal-500) 7%, transparent);
     --hud-grid-fine-line: color-mix(in oklab, var(--color-fog-500) 9%, transparent);
     --shadow-lift: 0 14px 30px -14px rgb(13 34 27 / 0.18);
     --shadow-lift-lg: 0 26px 54px -18px rgb(13 34 27 / 0.22);
@@ -312,6 +312,19 @@
 
 @utility hud-pulse {
   animation: hud-pulse 2.4s ease-in-out infinite;
+}
+
+/*
+ * Tarayıcının kendi oku her yerde farklı duruyordu; FiltreSecici kendi ikonunu
+ * çizdiği için (appearance-none) hariç, tüm seçim kutuları aynı oku kullanır.
+ */
+select:not(.appearance-none) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2372857B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  background-repeat: no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
