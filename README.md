@@ -1,24 +1,65 @@
-# İHA Envanter Sistemi
+<div align="center">
 
-İnsansız hava aracı filoları için parça, stok ve bakım takip uygulaması. Hangi parçadan kaç adet olduğu, hangi araca ne takıldığı ve taleplerin hangi aşamada olduğu tek yerden izlenir.
+<h1>🛩️ İHA Envanter Sistemi</h1>
 
-## Özellikler
+<p><b>İnsansız hava aracı filoları için parça, stok ve bakım takibi</b></p>
 
-- **Parça ve stok:** depo bazlı giriş ve çıkış, hareket geçmişi, kritik stok uyarısı
-- **Talep akışı:** talep → onay veya red → sipariş → teslim
-- **Araç bakımı:** parça değişimi (stoktan düşer) ve yerinde tamir kayıtları
-- **3D görünüm:** araç detayında döndürülebilir temsili İHA modeli
-- **Dashboard:** bekleyen talepler, kritik parçalar ve son hareketler
+<p>
+  <img src="https://img.shields.io/badge/NestJS-11-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS 11" />
+  <img src="https://img.shields.io/badge/Prisma-7-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma 7" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white" alt="three.js" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+</p>
 
-## Teknolojiler
+<p>
+  <a href="#-özellikler">Özellikler</a> ·
+  <a href="#-kurulum">Kurulum</a> ·
+  <a href="#-ortam-değişkenleri">Ayarlar</a> ·
+  <a href="#-roller">Roller</a> ·
+  <a href="#-teknik-notlar">Teknik notlar</a>
+</p>
 
-| Katman | Kullanılanlar |
-|---|---|
-| Backend | NestJS 11, Prisma 7, PostgreSQL, JWT |
-| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, TanStack Query, three.js |
-| Dağıtım | Docker Compose, nginx |
+<img src="docs/dashboard.png" alt="Dashboard: bekleyen talepler, kritik parçalar ve son stok hareketleri" width="850" />
 
-## Kurulum
+</div>
+
+Hangi parçadan kaç adet olduğu, hangi araca ne takıldığı ve taleplerin hangi aşamada olduğu tek yerden izlenir.
+
+## ✨ Özellikler
+
+<table>
+<tr>
+<td width="33%" valign="top"><h4>📦 Parça ve stok</h4>Depo bazlı giriş ve çıkış, hareket geçmişi, kritik stok uyarısı.</td>
+<td width="33%" valign="top"><h4>🧾 Talep akışı</h4>Talepten onaya, siparişten teslimata kadar adım adım takip.</td>
+<td width="33%" valign="top"><h4>🔧 Araç bakımı</h4>Parça değişimi stoktan düşer, yerinde tamir ayrıca kaydedilir.</td>
+</tr>
+<tr>
+<td valign="top"><h4>🛩️ 3D görünüm</h4>Araç detayında döndürülebilir, parçaları seçilebilir temsili model.</td>
+<td valign="top"><h4>📊 Dashboard</h4>Bekleyen talepler, kritik parçalar ve son hareketler.</td>
+<td valign="top"><h4>🔐 Rol bazlı yetki</h4>Teknisyen ve yönetici için ayrı yetkiler, JWT ile oturum.</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/3d-gorunum.png" alt="Araç detay sayfasında 3D İHA modeli, motor ve pervane seçili" width="850" />
+</div>
+
+### Talep nasıl ilerler?
+
+```mermaid
+flowchart LR
+    A[📝 Beklemede] -->|onay| B[✅ Onaylandı]
+    A -->|red| C[❌ Reddedildi]
+    B -->|sipariş| D[🚚 Sipariş verildi]
+    D -->|teslim| E[📦 Teslim alındı]
+```
+
+Teslim alınan miktar stoğa otomatik eklenir.
+
+## 🚀 Kurulum
 
 Gerekenler: Node.js 20.19+, 22.12+ veya 24 ve bir PostgreSQL veritabanı (örneğin Supabase).
 
@@ -51,7 +92,10 @@ npm run dev
 
 Seed iki hesap açar: `admin@iha.com` ve `teknisyen@iha.com`. Şifreleri `.env` içindeki `SEED_*` değerleridir.
 
-### Docker
+<details>
+<summary><b>🐳 Docker ile çalıştırma</b></summary>
+
+<br />
 
 `backend/.env` hazır olmalıdır. Veritabanı konteynere dahil değildir.
 
@@ -61,7 +105,9 @@ docker compose up --build
 
 Uygulama http://localhost:8080 adresinde açılır. Migration'lar açılışta uygulanır; seed'i `backend` klasöründen ayrıca çalıştırın.
 
-## Ortam değişkenleri
+</details>
+
+## 🔑 Ortam değişkenleri
 
 `backend/.env`:
 
@@ -76,27 +122,28 @@ Uygulama http://localhost:8080 adresinde açılır. Migration'lar açılışta u
 
 `frontend/.env` yalnızca backend adresini (`VITE_API_URL`) içerir. Bu değer derleme sırasında gömülür; değişirse frontend yeniden derlenmelidir.
 
+> [!WARNING]
 > `.env` dosyalarını commit etmeyin.
 
-## Roller
+## 👥 Roller
 
 | İşlem | Teknisyen | Yönetici |
 |---|:---:|:---:|
-| Parça ve araçları görüntüleme | ✓ | ✓ |
-| Bakım kaydı girme | ✓ | ✓ |
-| Talep açma | ✓ | |
+| Parça ve araçları görüntüleme | ✅ | ✅ |
+| Bakım kaydı girme | ✅ | ✅ |
+| Talep açma | ✅ | — |
 | Talepleri görme | Kendi talepleri | Tümü |
-| Talep onaylama, sipariş ve teslim alma | | ✓ |
-| Stok, tanım ve kullanıcı yönetimi | | ✓ |
+| Talep onaylama, sipariş ve teslim alma | — | ✅ |
+| Stok, tanım ve kullanıcı yönetimi | — | ✅ |
 
-## Önemli teknik noktalar
+## 🧠 Teknik notlar
 
 - **Stok tutarlılığı:** `StokKalem` anlık miktarı, `StokHareketi` geçmişi tutar. İkisi aynı transaction içinde yazılır ve stok eksiye düşemez.
 - **Talep durumları:** Geçişler backend'de denetlenir. Örneğin yalnızca onaylı talepten sipariş açılır ve bir talebin tek siparişi olur.
 - **Yetki:** Kısıtlar arayüze değil, backend'deki JWT ve rol kontrolüne dayanır. Şifreler bcrypt ile özetlenir.
 - **Model ve araç ayrımı:** `IhaModeli` tipi, `IhaAraci` kuyruk numaralı fiziksel aracı temsil eder.
 
-## Proje yapısı
+## 🗂️ Proje yapısı
 
 ```
 backend/
