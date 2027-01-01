@@ -1,11 +1,13 @@
 import {
   ArrowDownLeft,
-  ArrowRight,
   ArrowUpRight,
   Boxes,
   ClipboardList,
   Drone,
+  Plus,
   TriangleAlert,
+  Warehouse,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -15,46 +17,75 @@ import { Hata } from '../components/ui/DurumKutusu';
 import { useAuth } from '../hooks/useAuth';
 import { useIstatistik } from '../hooks/useIstatistik';
 import { hataMesaji } from '../lib/api';
-import { NAV_GROUPS } from '../lib/navigation';
 import { STOK_DURUM_BILGISI, stokDurumu } from '../lib/stok';
 import { tarihSaatYaz } from '../lib/talep';
 import type { IstatistikOzeti, OzetHareket, OzetKritikParca } from '../types';
+
+interface HizliEylem {
+  to: string;
+  etiket: string;
+  icon: LucideIcon;
+}
+
+/** Her rolün en sık yaptığı iki iş; ilki birincil düğme olarak çizilir. */
+const YONETICI_EYLEMLERI: readonly HizliEylem[] = [
+  { to: '/stok', etiket: 'Stok işlemi', icon: Warehouse },
+  { to: '/parcalar/yeni', etiket: 'Yeni parça', icon: Plus },
+];
+const TEKNISYEN_EYLEMLERI: readonly HizliEylem[] = [
+  { to: '/talepler/yeni', etiket: 'Yeni talep', icon: Plus },
+  { to: '/araclar', etiket: 'Araç bakımı', icon: Wrench },
+];
 
 export function DashboardPage() {
   const { user, hasRole } = useAuth();
   const ozet = useIstatistik();
 
-  // Kullanıcının gerçekten girebileceği bölümler — Dashboard'ın kendisi hariç.
-  const kisayollar = NAV_GROUPS.flatMap((grup) => grup.items).filter(
-    (item) => item.to !== '/' && hasRole(item.roller),
-  );
+  const eylemler = hasRole(['YONETICI']) ? YONETICI_EYLEMLERI : TEKNISYEN_EYLEMLERI;
 
   return (
     <div className="space-y-6">
-      <section className="panel relative overflow-hidden px-6 py-8 sm:px-8 sm:py-10">
+      <section className="panel relative overflow-hidden px-6 py-6 sm:px-8">
         <CornerFrame size={22} />
         <div
           aria-hidden="true"
           className="absolute -top-24 -right-16 size-72 rounded-full bg-signal-500/8 blur-3xl"
         />
 
-        <div className="relative">
-          <p className="label-micro">
-            {new Date().toLocaleDateString('tr-TR', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-fog-100 sm:text-3xl">
-            Hoş geldin, <span className="text-signal-400">{user?.ad}</span>
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-fog-500">
-            {user?.rol === 'YONETICI'
-              ? 'Yönetici oturumu açık. Stok, sipariş ve kullanıcı yönetimi dahil tüm modüllere erişebilirsin.'
-              : 'Teknisyen oturumu açık. Parça kataloğunu görüntüleyebilir, talep açabilir ve bakım kaydı girebilirsin.'}
-          </p>
+        <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <div className="min-w-0">
+            <p className="label-micro">
+              {new Date().toLocaleDateString('tr-TR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-fog-100">
+              Hoş geldin, <span className="text-signal-400">{user?.ad}</span>
+            </h2>
+            <p className="mt-2 min-h-5 text-sm text-fog-300">
+              {ozet.data && <DurumCumlesi veri={ozet.data} />}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            {eylemler.map((eylem, i) => (
+              <Link
+                key={eylem.to}
+                to={eylem.to}
+                className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm transition ${
+                  i === 0
+                    ? 'border-transparent bg-signal-500 font-semibold text-onbright hover:bg-signal-400'
+                    : 'border-ink-600 bg-ink-800 font-medium text-fog-300 hover:border-signal-500/40 hover:text-fog-100'
+                }`}
+              >
+                <eylem.icon className="size-4" strokeWidth={2} />
+                {eylem.etiket}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -72,22 +103,35 @@ export function DashboardPage() {
       ) : (
         <Ozet veri={ozet.data} />
       )}
-
-      <section>
-        <div className="mb-4 flex items-center gap-3">
-          <p className="label-micro">Modüller</p>
-          <span aria-hidden="true" className="h-px flex-1 bg-ink-700" />
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {kisayollar.map((item) => (
-            <ModulKarti key={item.to} to={item.to} icon={item.icon} baslik={item.label}>
-              {item.aciklama}
-            </ModulKarti>
-          ))}
-        </div>
-      </section>
     </div>
+  );
+}
+
+/** Karşılama alanında günün durumunu tek cümlede özetler. */
+function DurumCumlesi({ veri }: { veri: IstatistikOzeti }) {
+  const { bekleyenTalep, kritikStokSayisi } = veri;
+
+  if (bekleyenTalep === 0 && kritikStokSayisi === 0) {
+    return <>Bekleyen talep ve kritik stok yok.</>;
+  }
+
+  return (
+    <>
+      {bekleyenTalep > 0 && (
+        <>
+          <strong className="font-semibold text-alert-400">{bekleyenTalep} talep</strong> onay
+          bekliyor
+        </>
+      )}
+      {bekleyenTalep > 0 && kritikStokSayisi > 0 && ', '}
+      {kritikStokSayisi > 0 && (
+        <>
+          <strong className="font-semibold text-danger-400">{kritikStokSayisi} parça</strong>{' '}
+          kritik seviyede
+        </>
+      )}
+      .
+    </>
   );
 }
 
@@ -126,7 +170,7 @@ function Ozet({ veri }: { veri: IstatistikOzeti }) {
         <KritikParcalar kayitlar={veri.kritikParcalar} toplam={veri.kritikStokSayisi} />
 
         <section className="panel overflow-hidden">
-          <header className="border-b border-ink-700 px-5 py-3">
+          <header className="flex min-h-10 items-center border-b border-ink-700 px-5 py-3">
             <h3 className="label-micro">Talep durum dağılımı</h3>
           </header>
           <DurumDagilimGrafigi dagilim={veri.durumDagilimi} />
@@ -231,6 +275,7 @@ function KritikParcalar({
           {kayitlar.map((parca) => {
             const durum = stokDurumu(parca.toplamStok, parca.kritikSeviye);
             const bilgi = STOK_DURUM_BILGISI[durum];
+            const doluluk = Math.min(100, (parca.toplamStok / Math.max(1, parca.kritikSeviye)) * 100);
 
             return (
               <li key={parca.id}>
@@ -248,7 +293,17 @@ function KritikParcalar({
                       {parca.kod}
                     </span>
                   </span>
-                  <span className="shrink-0 text-right">
+                  {/* Eşiğin ne kadarının dolu olduğu; sayılar yanda yazdığı için süs. */}
+                  <span
+                    aria-hidden="true"
+                    className="hidden h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-ink-700 sm:block"
+                  >
+                    <span
+                      className={`block h-full rounded-full ${bilgi.nokta}`}
+                      style={{ width: `${doluluk}%` }}
+                    />
+                  </span>
+                  <span className="w-14 shrink-0 text-right">
                     <span className={`block font-mono text-sm tabular-nums ${bilgi.metin}`}>
                       {parca.toplamStok}
                     </span>
@@ -362,37 +417,5 @@ function Iskelet() {
       </div>
       <div className="panel h-72 animate-pulse bg-ink-850/60" />
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Modül kısayolları                                                   */
-/* ------------------------------------------------------------------ */
-
-interface ModulKartiProps {
-  to: string;
-  icon: LucideIcon;
-  baslik: string;
-  children: string;
-}
-
-function ModulKarti({ to, icon: Icon, baslik, children }: ModulKartiProps) {
-  return (
-    <Link
-      to={to}
-      className="panel group flex flex-col gap-3 p-5 transition hover:border-signal-500/40 hover:bg-ink-800"
-    >
-      <span className="flex items-center justify-between">
-        <Icon className="size-5 text-signal-400" strokeWidth={1.75} />
-        <ArrowRight
-          className="size-4 text-fog-700 transition group-hover:translate-x-0.5 group-hover:text-signal-400"
-          strokeWidth={1.75}
-        />
-      </span>
-      <span>
-        <span className="block text-sm font-medium text-fog-100">{baslik}</span>
-        <span className="mt-1.5 block text-xs leading-relaxed text-fog-500">{children}</span>
-      </span>
-    </Link>
   );
 }
