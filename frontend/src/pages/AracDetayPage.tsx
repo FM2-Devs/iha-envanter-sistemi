@@ -12,6 +12,7 @@ import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { z } from 'zod';
+import { IhaGoruntuleyici } from '../components/iha3d/IhaGoruntuleyici';
 import { Bos, Hata, Yukleniyor } from '../components/ui/DurumKutusu';
 import { Alan, FormHatasi } from '../components/ui/FormAlani';
 import { Modal } from '../components/ui/Modal';
@@ -137,6 +138,8 @@ function Icerik({ arac }: { arac: IhaAraci }) {
           </div>
         </div>
       </section>
+
+      <IhaGoruntuleyici />
 
       <BakimGecmisiBolumu aracId={arac.id} />
 
